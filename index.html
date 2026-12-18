@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Portal Boundary Desk</title>
+<link rel="stylesheet" href="desk.css"><script defer src="desk.js"></script></head>
+<body><main>
+<header><p class="eyebrow">SECURITY IN PUBLIC CLOUDS · MODULE 1</p><h1>Portal Boundary Desk</h1><p>Map one synthetic upload. Build your own diagram, then compare it with the portal you just ran.</p></header>
+<section><h2>Build the diagram</h2><p>Choose a network zone and owner for each component. Add four directed hops, two crossings, and two action labels. Use the live inventory in the next section to check your work.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Component choices"><table><caption>Components</caption><thead><tr><th scope="col">Component</th><th scope="col">Network zone</th><th scope="col">Component owner</th></tr></thead><tbody id="components"></tbody></table></div>
+<div class="grid">
+<fieldset><legend>Four upload hops</legend><p>Set the sender and receiver in order. A hop is one direction, not a round trip.</p><div id="hops"></div></fieldset>
+<fieldset><legend>Two trust boundaries</legend><p>Pick the hop that crosses each named boundary. Then name who controls each side.</p><div id="boundaries"></div></fieldset>
+</div>
+<div class="grid" id="actions"></div>
+<h3>Live diagram preview</h3><p class="eyebrow">STATIC REVIEW · PROPOSED CLOUD LAYOUT</p><p class="preview-note">The preview shows your choices, not the result check. On a narrow screen, scroll inside the frame or open your exported PNG.</p><div class="preview" role="region" aria-label="Live diagram preview" tabindex="0"><div id="diagram"></div></div>
+</section>
+<section><h2>Run the portal and compare</h2><p>The browser runs a local upload with a built-in sample file. No cloud services, external requests, or accounts are used.</p>
+<div class="buttons"><button id="run">Run synthetic upload</button><button id="inventory" disabled>Export inventory TXT</button><button id="check" disabled>Run result check</button></div>
+<p id="status" role="status">No upload yet. Run one to see the inventory and observed hops.</p>
+<details id="inventory-panel" hidden><summary>Inspect components and observed hops</summary><pre id="inventory-text"></pre></details>
+<details id="check-panel" hidden><summary>Inspect result check</summary><pre id="check-text"></pre></details>
+<div class="buttons"><button id="save-log" disabled>Export check log</button><button id="save-png" disabled>Export diagram PNG</button></div>
+</section>
+<section><h2>Finish your notes</h2><label for="difference">One difference from the library example and why it makes sense</label><textarea id="difference" rows="2"></textarea>
+<label for="limit">What your local run shows, and one thing it cannot verify</label><textarea id="limit" rows="2"></textarea>
+<label for="ai">AI assistance: where it helped and what you checked, or “None”</label><textarea id="ai" rows="2"></textarea>
+<button id="save-notes" disabled>Export notes.md</button><p id="export-status" role="status"></p></section>
+</main></body></html>
