@@ -74,6 +74,8 @@ const range = [1, 2, 3, 4];
 let current = null;
 let report = null;
 let busy = false;
+const noteFields = ['difference', 'limit', 'ai'];
+const canPrint = () => Boolean(current && report?.pass && !busy && noteFields.every(id => read(id).trim()));
 const state = () => ({
   boxes: Object.fromEntries(components.map(id => [id, {zone: read(`zone-${id}`), owner: read(`owner-${id}`)}])),
   hops: range.map(n => [read(`from-${n}`), read(`to-${n}`)]),
@@ -210,9 +212,8 @@ function refresh() {
   $('diagram').innerHTML = diagram(state(), current);
   $('inventory').disabled = !current || busy;
   $('check').disabled = !current || busy;
-  $('save-log').disabled = !report || busy;
-  $('save-png').disabled = !report?.pass || busy;
-  $('save-notes').disabled = !report?.pass || busy || ['difference', 'limit', 'ai'].some(id => !read(id).trim());
+  $('print').disabled = !canPrint();
+  $('submission').replaceChildren();
 }
 function clearReport() {
   report = null;
@@ -235,7 +236,7 @@ for (const field of document.querySelectorAll('select')) field.addEventListener(
   }
   refresh();
 });
-for (const id of ['difference', 'limit', 'ai']) $(id).addEventListener('input', refresh);
+for (const id of noteFields) $(id).addEventListener('input', refresh);
 $('run').addEventListener('click', async () => {
   if (busy) return;
   busy = true;
@@ -266,38 +267,53 @@ $('check').addEventListener('click', () => {
   $('check-panel').hidden = false;
   $('check-panel').open = true;
   $('status').dataset.state = report.pass ? 'pass' : 'fail';
-  $('status').textContent = report.pass ? 'Overall: Pass. Export your diagram, inventory, check log and notes.' : 'Overall: Fail. Compare the indicated lines with the inventory, then check again.';
+  $('status').textContent = report.pass ? 'Overall: Pass. Finish your notes, then save one PDF.' : 'Overall: Fail. Compare the indicated lines with the inventory, then check again.';
   refresh();
 });
-$('save-log').addEventListener('click', () => { if (report) download('result-check.log', report.text); });
-$('save-notes').addEventListener('click', () => {
-  if ($('save-notes').disabled) return;
-  download('notes.md', `# Portal cloud diagram\n\nRun: ${current.id}\n\n**Static review** — Difference from the library example: ${read('difference').trim()}\n\n**Local result** — What the evidence shows and its limit: ${read('limit').trim()}\n\n**AI assistance** — ${read('ai').trim()}\n`, 'text/markdown');
-});
-$('save-png').addEventListener('click', () => {
-  if (!report?.pass || busy) return;
-  const capturedReport = report;
-  const svg = $('diagram').querySelector('svg');
-  const width = Number(svg.getAttribute('width')), height = Number(svg.getAttribute('height'));
-  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], {type: 'image/svg+xml;charset=utf-8'}));
-  const image = new Image();
-  image.onload = () => {
-    URL.revokeObjectURL(url);
-    if (capturedReport !== report) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = width * 2;
-    canvas.height = height * 2;
-    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-    canvas.toBlob(blob => {
-      if (capturedReport !== report) return;
-      if (blob) download('portal-cloud-diagram.png', blob);
-      else $('export-status').textContent = 'PNG export failed. Try the campus browser or the supplied diagram template.';
-    }, 'image/png');
-  };
-  image.onerror = () => {
-    URL.revokeObjectURL(url);
-    $('export-status').textContent = 'PNG export failed. Try the campus browser or the supplied diagram template.';
-  };
-  image.src = url;
+function preparePrint() {
+  const submission = $('submission');
+  submission.replaceChildren();
+  function text(parent, tag, content) {
+    const el = document.createElement(tag);
+    el.textContent = content;
+    parent.append(el);
+  }
+  if (!canPrint()) {
+    text(submission, 'h1', 'Evidence not ready');
+    text(submission, 'p', 'Return to the Desk. Complete the notes and run a passing result check after your last edit. Do not submit this page.');
+    return;
+  }
+  const map = document.createElement('section');
+  text(map, 'h1', 'Portal Cloud Diagram');
+  text(map, 'p', `Run: ${current.id} · Static review`);
+  const image = $('diagram').querySelector('svg').cloneNode(true);
+  for (const node of image.querySelectorAll('[id]')) {
+    const before = node.id;
+    node.id = `print-${before}`;
+    for (const link of image.querySelectorAll('[marker-end]')) if (link.getAttribute('marker-end') === `url(#${before})`) link.setAttribute('marker-end', `url(#${node.id})`);
+    if (image.getAttribute('aria-labelledby') === before) image.setAttribute('aria-labelledby', node.id);
+  }
+  map.append(image);
+  text(map, 'h2', 'Notes');
+  for (const [id, heading] of [['difference','Difference from the library · Static review'], ['limit','What the run shows and its limit · Local result'], ['ai','AI assistance']]) {
+    text(map, 'h3', heading);
+    text(map, 'p', read(id).trim());
+  }
+  const evidence = document.createElement('section');
+  evidence.className = 'print-evidence';
+  text(evidence, 'h1', 'Inventory and Result Check');
+  text(evidence, 'p', `Run: ${current.id} · Local result`);
+  text(evidence, 'h2', 'Running component and network inventory');
+  text(evidence, 'pre', inventory(current));
+  text(evidence, 'h2', 'Result-check log');
+  text(evidence, 'pre', report.text);
+  submission.append(map, evidence);
+}
+window.addEventListener('beforeprint', preparePrint);
+$('print').addEventListener('click', () => {
+  if (!canPrint()) return;
+  preparePrint();
+  window.print();
+  $('export-status').textContent = 'If you saved the PDF, open it and verify both pages and the run ID before uploading.';
 });
 refresh();

@@ -18,10 +18,11 @@
 <p id="status" role="status">No upload yet. Run one to see the inventory and observed hops.</p>
 <details id="inventory-panel" hidden><summary>Inspect components and observed hops</summary><pre id="inventory-text"></pre></details>
 <details id="check-panel" hidden><summary>Inspect result check</summary><pre id="check-text"></pre></details>
-<div class="buttons"><button id="save-log" disabled>Export check log</button><button id="save-png" disabled>Export diagram PNG</button></div>
 </section>
 <section><h2>Finish your notes</h2><label for="difference">One difference from the library example and why it makes sense</label><textarea id="difference" rows="2"></textarea>
 <label for="limit">What your local run shows, and one thing it cannot verify</label><textarea id="limit" rows="2"></textarea>
 <label for="ai">AI assistance: where it helped and what you checked, or “None”</label><textarea id="ai" rows="2"></textarea>
-<button id="save-notes" disabled>Export notes.md</button><p id="export-status" role="status"></p></section>
-</main></body></html>
+<h3>Submit one PDF</h3>
+<p id="print-help">Run a passing check and finish all three notes fields. The PDF includes your current diagram, notes, and the unedited inventory and check log for this run.</p>
+<button id="print" type="button" aria-describedby="print-help" disabled>Print or save as PDF</button><p id="export-status" role="status"></p></section>
+</main><article id="submission" aria-label="Printable portal architecture evidence"></article></body></html>
